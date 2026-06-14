@@ -21,8 +21,10 @@ const monocraft = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Aditya Seethamraju — Portfolio",
-  description: "Minecraft-themed portfolio of Aditya Seethamraju",
+  title: "Aditya Seethamraju",
+  description: "Portfolio of dark_1410",
+  // app/icon.png and app/apple-icon.png are auto-detected by Next.js,
+  // which generates the <link rel="icon"> / apple-touch-icon tags.
 };
 
 export default function RootLayout({

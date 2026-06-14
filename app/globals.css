@@ -28,6 +28,9 @@ body {
   justify-content: center;
   width: min(600px, 90vw);
   height: 68px;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
   border-style: solid;
   border-width: 9px;
   border-image-source: url("/gui/button.png");
@@ -51,6 +54,187 @@ body {
 .mc-button:active {
   position: relative;
   top: 1px;
+}
+
+/* Half-width main-menu button (Options...). */
+.mc-button-half {
+  width: min(290px, 44vw);
+}
+
+/* Pixel-authentic slider: recessed slider.png track (9-sliced) with a
+   slider_handle.png nub that slides along it. */
+.mc-slider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(600px, 90vw);
+  height: 68px;
+  border-style: solid;
+  border-width: 9px;
+  border-image-source: url("/gui/slider.png");
+  border-image-slice: 3 fill;
+  border-image-width: 9px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+}
+
+.mc-slider:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.mc-slider-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-monocraft);
+  font-size: 1rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #3f3f3f;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.mc-slider-handle {
+  position: absolute;
+  top: -9px;
+  bottom: -9px;
+  width: 32px;
+  border-style: solid;
+  border-width: 9px;
+  border-image-source: url("/gui/slider_handle.png");
+  border-image-slice: 3 fill;
+  border-image-width: 9px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.mc-slider:hover .mc-slider-handle,
+.mc-slider:focus-visible .mc-slider-handle {
+  border-image-source: url("/gui/slider_handle_highlighted.png");
+}
+
+/* Small square icon button: button.png frame with a centered icon
+   (e.g. info.png), sized to match the main button height. */
+.mc-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  border-style: solid;
+  border-width: 9px;
+  border-image-source: url("/gui/button.png");
+  border-image-slice: 3 fill;
+  border-image-width: 9px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.mc-icon-button:hover {
+  border-image-source: url("/gui/button_highlighted.png");
+}
+
+.mc-icon-button:active {
+  position: relative;
+  top: 1px;
+}
+
+.mc-icon-button img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+}
+
+/* Full-screen scrim used by the Options menu and disclaimer modal,
+   keeping the spinning panorama visible behind the overlay. */
+.mc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: 1rem;
+}
+
+.mc-overlay-title {
+  font-family: var(--font-monocraft);
+  font-size: 2rem;
+  color: #ffffff;
+  text-shadow: 3px 3px 0 #3f3f3f;
+  text-align: center;
+}
+
+.mc-overlay-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(600px, 90vw);
+}
+
+/* Two-column control grid for the Options menu, matching Minecraft's
+   settings layout. Collapses to one column on narrow screens. */
+.mc-options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  width: min(600px, 90vw);
+}
+
+.mc-options-grid .mc-button,
+.mc-options-grid .mc-slider {
+  width: 100%;
+}
+
+@media (max-width: 520px) {
+  .mc-options-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 9-slice panel for modal content (e.g. the Mojang disclaimer). */
+.mc-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: min(600px, 90vw);
+  padding: 2rem 1.5rem;
+  border-style: solid;
+  border-width: 9px;
+  border-image-source: url("/gui/button.png");
+  border-image-slice: 3 fill;
+  border-image-width: 9px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+.mc-panel-text {
+  font-family: var(--font-monocraft);
+  font-size: 1.1rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #3f3f3f;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.mc-panel-text--small {
+  font-size: 0.85rem;
+  color: #cccccc;
 }
 
 /* Classic Minecraft splash text: tilted, bouncing yellow label. */
