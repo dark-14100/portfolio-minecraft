@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #000000;
+  --foreground: #ededed;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-monocraft), var(--font-minecraft-regular), monospace;
+}
+
+/* Authentic Minecraft button: 9-slice of the 200x20 button sprite.
+   3px source slices -> 9px rendered = clean 3x integer scale, so
+   image-rendering: pixelated keeps the bevel crisp. */
+.mc-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(600px, 90vw);
+  height: 68px;
+  border-style: solid;
+  border-width: 9px;
+  border-image-source: url("/gui/button.png");
+  border-image-slice: 3 fill;
+  border-image-width: 9px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  font-family: var(--font-monocraft);
+  font-size: 1.4rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #3f3f3f;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mc-button:hover {
+  border-image-source: url("/gui/button_highlighted.png");
+  color: #ffffa0;
+}
+
+.mc-button:active {
+  position: relative;
+  top: 1px;
+}
+
+/* Classic Minecraft splash text: tilted, bouncing yellow label. */
+@keyframes splash-pulse {
+  0%,
+  100% {
+    transform: rotate(-20deg) scale(1);
+  }
+  50% {
+    transform: rotate(-20deg) scale(1.1);
+  }
+}
+
+.splash-text {
+  animation: splash-pulse 0.7s ease-in-out infinite;
+  transform-origin: center;
+}
