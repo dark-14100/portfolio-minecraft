@@ -2,21 +2,26 @@
 
 import MenuButton from "@/components/MenuButton";
 import OptionsButton from "@/components/OptionsButton";
-import InfoButton from "@/components/InfoButton";
+import ContactButton from "@/components/ContactButton";
 import PortfolioLogo from "@/components/PortfolioLogo";
 import PlayerSkin from "@/components/PlayerSkin";
 import SplashText from "@/components/SplashText";
 import { useOverlay } from "@/components/OverlayProvider";
+import { useUIStore } from "@/store/uiStore";
 
 /**
  * The title-screen foreground: logo, menu buttons, player card and
- * footer. Hidden whenever an overlay (Options / disclaimer) is open so
- * only the darkened panorama shows behind it, Minecraft-style.
+ * footer. Hidden whenever an overlay is open so only the darkened panorama
+ * shows behind it, Minecraft-style. The contact modal (uiStore) is included
+ * here alongside the Options/disclaimer overlays (OverlayProvider) so its
+ * backdrop hides the button stack identically — otherwise the buttons stay
+ * faintly visible behind its scrim.
  */
 export default function TitleScreen() {
   const { isOverlayOpen } = useOverlay();
+  const contactOpen = useUIStore((s) => s.contactOpen);
 
-  if (isOverlayOpen) return null;
+  if (isOverlayOpen || contactOpen) return null;
 
   return (
     <>
@@ -29,14 +34,21 @@ export default function TitleScreen() {
         </div>
 
         <nav className="mt-12 flex w-full max-w-[600px] flex-col items-center gap-2 sm:mt-16">
-          <MenuButton label="Projects" href="/projects" />
-          <MenuButton label="Skills" href="/skills" />
           <MenuButton label="About me" href="/about" />
+          <MenuButton label="Skills" href="/skills" />
+          <MenuButton label="Projects" href="/projects" />
 
-          {/* Spacer between the main buttons and the Options row */}
-          <div className="mt-4 flex items-center gap-2">
+          {/* Options + Experience share the main-menu width (each a half),
+              with the envelope icon hanging just outside the row's left edge
+              (see .mc-button-row-icon) so it sits beside Options without
+              shrinking either button — like the vanilla language button next
+              to Options. Extra top margin marks this as a distinct group. */}
+          <div className="mt-6 mc-button-row">
+            <span className="mc-button-row-icon">
+              <ContactButton />
+            </span>
             <OptionsButton />
-            <InfoButton />
+            <MenuButton label="Experience" href="/experience" />
           </div>
         </nav>
 

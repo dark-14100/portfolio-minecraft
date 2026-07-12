@@ -36,4 +36,7 @@ yarn-error.log*
 next-env.d.ts
 
 # claude code
-.claude/settings.local.json
+.claude/
+claude-start/
+my-project/
+FIGMA_MATCHING_LESSONS.md

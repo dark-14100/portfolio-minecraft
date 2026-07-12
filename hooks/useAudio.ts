@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect } from "react";
 import { useSettingsStore } from "@/store/settingsStore";
-import { playClickSfx, setMusicVolume, unlockMusic } from "@/lib/audio";
+import {
+  playClickSfx,
+  playPageTurnSfx,
+  playWhooshSfx,
+  setMusicVolume,
+  unlockMusic,
+} from "@/lib/audio";
 
 /**
  * Provides menu click SFX and ambient music control, kept in sync with
@@ -21,10 +27,18 @@ export function useAudio() {
     playClickSfx(sfxVolume / 100);
   }, [sfxVolume]);
 
+  const playWhoosh = useCallback(() => {
+    playWhooshSfx(sfxVolume / 100);
+  }, [sfxVolume]);
+
+  const playPageTurn = useCallback(() => {
+    playPageTurnSfx(sfxVolume / 100);
+  }, [sfxVolume]);
+
   const unlock = useCallback(() => {
     unlockMusic(musicVolume / 100);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { playClick, unlock };
+  return { playClick, playWhoosh, playPageTurn, unlock };
 }

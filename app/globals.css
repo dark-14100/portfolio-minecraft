@@ -56,9 +56,46 @@ body {
   top: 1px;
 }
 
-/* Half-width main-menu button (Options...). */
+/* Half-width button — corner controls (Back, Close book) that don't need
+   the full main-menu width. */
 .mc-button-half {
   width: min(290px, 44vw);
+}
+
+/* Row holding Options + Experience, spanning the same footprint as a
+   main-menu button (each button splits the 600px width in half). The
+   envelope icon hangs OUTSIDE this footprint (see .mc-button-row-icon) so
+   the two buttons keep their full half-width — it isn't a flex item here. */
+.mc-button-row {
+  position: relative;
+  display: flex;
+  width: min(600px, 90vw);
+  gap: 0.5rem;
+}
+
+.mc-button-row .mc-button {
+  width: auto;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Envelope icon beside the Options button. On desktop it's absolutely
+   positioned just past the row's left edge (hanging into the margin, like
+   the vanilla language button sits outside Options), so Options/Experience
+   keep their full width. On narrow screens there's no room to hang it, so it
+   folds back to a normal in-row item at the start (buttons share the space). */
+.mc-button-row-icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .mc-button-row-icon {
+    position: absolute;
+    right: calc(100% + 0.5rem);
+    top: 0;
+    height: 100%;
+  }
 }
 
 /* Pixel-authentic slider: recessed slider.png track (9-sliced) with a
@@ -237,6 +274,350 @@ body {
   color: #cccccc;
 }
 
+/* Contact ("Send a Letter") modal, styled as a parchment letter rather than
+   the stone Options panel: the same book_frame.png 9-slice + cream #ece5d1
+   surface + ink palette used by the About journal and the project "Pokédex"
+   description box (.pdx-desc). The lines read as handwritten letter contents
+   (label — inline underlined link), not boxed form fields. */
+.contact-letter {
+  width: min(660px, 94vw);
+  box-sizing: border-box;
+  padding: 16px 26px 20px;
+  background-color: #ece5d1;
+  border: 20px solid transparent;
+  border-image: url("/gui/book/book_frame.png") 14 stretch;
+  image-rendering: pixelated;
+  color: #3a2c18;
+  font-family: var(--font-monocraft), monospace;
+  outline: none;
+}
+.contact-letter-heading {
+  margin: 4px 0 6px;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  color: #3a2c18;
+  text-align: center;
+}
+.contact-letter-intro {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #5a4830;
+  text-align: center;
+}
+.contact-letter-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.contact-letter-line {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #5a4830;
+}
+.contact-letter-label {
+  color: #3a2c18;
+}
+.contact-letter-link {
+  color: #1f5c9c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+.contact-letter-link:hover,
+.contact-letter-link:focus-visible {
+  color: #0d3a6b;
+  outline: none;
+}
+
+/* ---- Journal (/about) page ----------------------------------------- */
+
+/* Each leaf of the open book. The Bedrock book_frame.png is 9-sliced as a
+   borderless overlay (slice 14, NO fill) so only the ornate corners + flat
+   leather edges draw; the solid cream background shows through the middle
+   and stretches smoothly at any size (see §3 of the build spec). */
+.journal-page {
+  --rule-height: 30px;
+  --parchment: #ece5d1; /* eyedropped from book_frame.png center */
+  --ink: #3a2c18;
+  --ink-soft: #5a4830;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: var(--parchment);
+  border: 24px solid transparent;
+  border-image: url("/gui/book/book_frame.png") 14 stretch;
+  image-rendering: pixelated;
+}
+
+/* Content wrapper inside the leather frame. Plain cream — no ruled lines
+   (the real Bedrock book is plain). image-rendering returns to auto so text
+   and any photos render crisp, not pixel-snapped. */
+.journal-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 26px 34px 18px;
+  box-sizing: border-box;
+  overflow: hidden;
+  image-rendering: auto;
+  color: var(--ink);
+  font-family: var(--font-monocraft), monospace;
+}
+
+/* Deckled (torn) parchment page-edge along the outer side of each leaf,
+   sitting just inside the leather frame so it reads as the visible paper
+   stack. The ragged side faces inward toward the content. */
+.page-edge {
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  width: 18px;
+  z-index: 1;
+  pointer-events: none;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.journal-page[data-side="left"] .page-edge {
+  left: 24px;
+  background-image: url("/gui/book/book_pageedge_left.png");
+}
+.journal-page[data-side="right"] .page-edge {
+  right: 24px;
+  background-image: url("/gui/book/book_pageedge_right.png");
+}
+
+/* Bedrock-authentic "Page X of Y" header, small + muted, top-center. */
+.journal-page-header {
+  display: block;
+  margin-bottom: 10px;
+  text-align: center;
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.5px;
+  color: rgba(90, 64, 30, 0.65);
+}
+
+/* Corner doodle (flower growing out of a grass cluster) — see
+   PageDecor.tsx. Positioned relative to `.journal-content`'s padding box.
+   Bottom is negative on purpose: the grass bleeds past the page's bottom
+   edge, clipped by `.journal-content`'s `overflow: hidden`, so it reads as
+   rooted just outside the visible page rather than sitting inside the
+   margin. Negative z-index keeps it under any in-flow text within the same
+   page. The container has no explicit height (its children are all
+   position:absolute), so it collapses to a zero-height box at the `bottom`
+   offset. */
+.page-decor {
+  position: absolute;
+  bottom: -16px;
+  z-index: -1;
+  width: 109px;
+  pointer-events: none;
+  /* Soft grounding shadow beneath the whole cluster — applied to the group,
+     not per-image, so overlapping flower/grass don't double up into two
+     stacked shadows. Small blur, offset straight down, dark brown at low
+     opacity: a faint contact shadow, not a flat pixel-UI drop-shadow. */
+  filter: drop-shadow(0 3px 2px rgba(40, 26, 12, 0.18));
+}
+/* Mirror the whole cluster for the right corner — also flips the flower's
+   own tilt handedness below, so it still reads as leaning the same way
+   relative to its corner. */
+.page-decor--bottom-left {
+  left: 10px;
+}
+.page-decor--bottom-right {
+  right: 10px;
+  transform: scaleX(-1);
+}
+
+.page-decor-grass {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+/* Flower: bigger, sits higher than the grass's bled-off base so its stem
+   stays fully visible above the clipped edge instead of buried in the
+   grass, and leans to the right off its own base. */
+.page-decor-flower {
+  position: absolute;
+  bottom: 14px;
+  left: 6%;
+  width: 92%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  user-select: none;
+  transform: rotate(16deg);
+  transform-origin: bottom center;
+}
+
+@media (max-width: 640px) {
+  .page-decor {
+    width: 73px;
+    bottom: -11px;
+  }
+  .page-decor-flower {
+    bottom: 10px;
+  }
+}
+
+.journal-heading {
+  font-family: var(--font-monocraft), monospace;
+  font-size: 1.8rem;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0 0 16px 0;
+}
+
+.journal-prose {
+  font-family: var(--font-monocraft), monospace;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin: 0 0 14px 0;
+}
+
+.journal-subtle {
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* Center spine seam drawn between the two visible pages. */
+.journal-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 14px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(
+    to right,
+    rgba(60, 40, 18, 0) 0%,
+    rgba(60, 40, 18, 0.35) 45%,
+    rgba(40, 26, 10, 0.5) 50%,
+    rgba(60, 40, 18, 0.35) 55%,
+    rgba(60, 40, 18, 0) 100%
+  );
+}
+
+/* 9-slice item-frame border (center discarded so the photo shows through).
+   item_frame.png is 16x16; a 3px slice -> 12px rendered = 4x integer scale. */
+.mc-item-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-style: solid;
+  border-width: 12px;
+  border-image-source: url("/gui/item_frame.png");
+  border-image-slice: 3;
+  border-image-width: 12px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  background-color: rgba(60, 44, 24, 0.35);
+}
+
+/* Photo sits behind the wood ring, clipped to the inner square, smooth
+   (only the MC chrome is pixelated). */
+.mc-item-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: auto;
+}
+
+/* In portrait (single-page) mode the two-page gutter seam would bisect the
+   lone page, so hide it on narrow screens. */
+@media (max-width: 640px) {
+  .journal-spine {
+    display: none;
+  }
+}
+
+/* Bottom nav bar for the open journal. */
+.journal-navbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+.journal-navbar > * {
+  pointer-events: auto;
+}
+
+.journal-indicator {
+  min-width: 56px;
+  text-align: center;
+  font-family: var(--font-monocraft);
+  font-size: 0.85rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #3f3f3f;
+}
+
+/* Bedrock page-turn arrows: 16x16 sprites scaled 3x with default / hover /
+   pressed states swapped via background-image. */
+.book-arrow {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+.book-arrow:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.book-arrow-prev {
+  background-image: url("/gui/book/book_arrowleft_default.png");
+}
+.book-arrow-prev:not(:disabled):hover {
+  background-image: url("/gui/book/book_arrowleft_hover.png");
+}
+.book-arrow-prev:not(:disabled):active {
+  background-image: url("/gui/book/book_arrowleft_pressed.png");
+}
+.book-arrow-next {
+  background-image: url("/gui/book/book_arrowright_default.png");
+}
+.book-arrow-next:not(:disabled):hover {
+  background-image: url("/gui/book/book_arrowright_hover.png");
+}
+.book-arrow-next:not(:disabled):active {
+  background-image: url("/gui/book/book_arrowright_pressed.png");
+}
+
 /* Classic Minecraft splash text: tilted, bouncing yellow label. */
 @keyframes splash-pulse {
   0%,
@@ -252,3 +633,1328 @@ body {
   animation: splash-pulse 0.7s ease-in-out infinite;
   transform-origin: center;
 }
+
+/* ---- Global command bar (/ console) -------------------------------- */
+
+.command-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background-color: rgba(20, 20, 22, 0.92);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-family: var(--font-monocraft), monospace;
+  font-size: 1rem;
+  line-height: 1.2;
+  caret-color: #ffffff;
+  outline: none;
+}
+.command-input:focus {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Autocomplete dropdown, stacked directly above the input. */
+.command-suggestions {
+  list-style: none;
+  margin: 0 0 6px 0;
+  padding: 4px;
+  background-color: rgba(20, 20, 22, 0.92);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-monocraft), monospace;
+}
+.command-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.command-suggestion.is-top,
+.command-suggestion:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.command-suggestion-usage {
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+.command-suggestion-desc {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.72rem;
+}
+
+/* MC-chat-log style feedback toast. The wrapper is a full-width fixed flex
+   row that centers the toast horizontally and sits just below the menu; the
+   inner box is the styled chat line. */
+.command-toast-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 82%;
+  z-index: 72;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+.command-toast {
+  max-width: min(540px, 92vw);
+  max-height: 50vh;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background-color: rgba(20, 20, 22, 0.92);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  color: rgba(235, 235, 235, 0.92);
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  text-align: center;
+}
+.command-toast.is-error {
+  color: #ff8a7a;
+  border-color: rgba(255, 138, 122, 0.4);
+}
+.command-toast-prefix {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ---- Projects (/projects) "Select a World" server list ------------- */
+
+.world-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh;
+  width: 100vw;
+  padding: 72px 1rem 1.5rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.world-title {
+  flex: 0 0 auto;
+  margin: 0 0 1.25rem 0;
+  font-family: var(--font-monocraft);
+  font-size: 2rem;
+  color: #ffffff;
+  text-shadow: 3px 3px 0 #3f3f3f;
+  text-align: center;
+}
+
+/* Scrollable column of server rows — ONE continuous dark panel behind the
+   whole list (real MC server-browser look), rows are plain strips inside it
+   separated only by hairline dividers, not individual boxes. */
+.world-list {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 94vw);
+  max-height: 100%;
+  overflow-y: auto;
+  padding-right: 4px;
+  background-color: rgba(10, 10, 10, 0.75);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+/* A single server row: icon · (name + tagline) · ping/badge. No fill/border
+   of its own — the shared panel behind it provides the contrast, a hairline
+   divider separates it from the next row, and hover is the only per-row
+   highlight. */
+.server-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px;
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.world-list > *:last-child {
+  border-bottom: 0;
+}
+
+button.server-row {
+  font-family: inherit;
+  color: inherit;
+}
+
+.server-row:hover,
+.server-row:focus-visible {
+  background-color: rgba(255, 255, 255, 0.05);
+  outline: none;
+}
+
+/* Locked row (Solverminds): inert, desaturated, no hover affordance. */
+.server-row--locked {
+  cursor: not-allowed;
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.server-row--locked:hover {
+  background-color: transparent;
+}
+
+/* Square server icon (project thumbnail), pixelated chrome. */
+.server-icon {
+  position: relative;
+  flex: 0 0 auto;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(0, 0, 0, 0.4);
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+
+.server-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.server-icon-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #4a4a4a;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: var(--font-monocraft);
+  font-size: 1.6rem;
+  text-shadow: 2px 2px 0 #2a2a2a;
+}
+
+.server-icon-lock {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+/* ---- Skills (/skills) creative-inventory "search" tab --------------- */
+
+.skills-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh;
+  width: 100vw;
+  padding: 56px 1rem 1.5rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.skills-title {
+  flex: 0 0 auto;
+  margin: 0 0 1.75rem 0;
+  font-family: var(--font-monocraft);
+  font-size: 2rem;
+  color: #ffffff;
+  text-shadow: 3px 3px 0 #3f3f3f;
+  text-align: center;
+}
+
+.skills-inventory {
+  display: flex;
+  flex-direction: column;
+  width: min(94vw, 680px);
+  max-height: 100%;
+  min-height: 0;
+}
+
+/* Tab row sits above the panel with a small overlap so the active tab
+   reads as "attached" to the panel below it, vanilla-inventory style.
+   `nowrap` + equal flex division: with only 6 tabs this always fits one
+   line (the earlier cramping happened with 7 tabs incl. "Languages",
+   since removed as a tab). */
+.skills-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 3px;
+  margin-bottom: -3px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Unselected tab: the single grey tile cropped out of tabs.png into its own
+   file (tab_unselected.png, 26x30 native) and used as a 9-slice
+   border-image so it stretches cleanly to any width instead of
+   tiling/seaming — same technique as the title screen's button.png. */
+.mc-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 45px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-width: 10px;
+  border-image-source: url("/gui/skills/tab_unselected.png");
+  border-image-slice: 8 fill;
+  border-image-width: 10px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+.mc-tab:hover:not(.mc-tab--selected) {
+  filter: brightness(1.12);
+}
+
+.mc-tab-label {
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.75rem;
+  color: #2b2b2b;
+  text-shadow: none;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Selected state: the source sheet only ever colors its small reference
+   swatch blue as an annotation (not a full second tab sprite), so this is
+   a CSS-drawn bevel in that sampled blue instead of a sprite crop — same
+   silhouette/size as .mc-tab, just recolored and flush with the panel
+   (no bottom shadow line, so it visually merges into it). */
+.mc-tab--selected {
+  background-image: none;
+  background-color: #0e7eff;
+  border: 3px solid #000000;
+  border-bottom-color: #0e7eff;
+  box-shadow:
+    inset 2px 2px 0 #6cb6ff,
+    inset -2px -2px 0 #0a5cc2;
+}
+.mc-tab--selected .mc-tab-label {
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #04275c;
+}
+
+/* Panel: the vanilla light-grey GUI dialog, drawn in CSS instead of the
+   tab_item_search.png border-image — the texture's baked-in search strip
+   and scrollbar rail fought the real DOM controls (double rails, stray
+   grey strips), while pure CSS chrome matches the reference exactly:
+   #c6c6c6 body, black outline, raised bevel (white top/left, #555
+   bottom/right). */
+.skills-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  background-color: #c6c6c6;
+  border: 2px solid #000000;
+  padding: 12px;
+  box-shadow:
+    inset 3px 3px 0 #ffffff,
+    inset -3px -3px 0 #555555,
+    0 14px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* "Search Items" strip: label on the panel + recessed input well beside
+   it, like the vanilla search tab (the label is panel text, not a
+   placeholder inside the field). */
+.skills-search {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 2px 12px;
+}
+
+.skills-search-label {
+  flex: 0 0 auto;
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.95rem;
+  color: #404040;
+}
+
+.skills-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  /* Recessed well: dark top/left, light bottom/right — inverse of the
+     panel's raised bevel. */
+  background-color: #8b8b8b;
+  border-style: solid;
+  border-width: 2px;
+  border-top-color: #373737;
+  border-left-color: #373737;
+  border-bottom-color: #ffffff;
+  border-right-color: #ffffff;
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.8rem;
+  color: #1f1f1f;
+  outline: none;
+}
+.skills-search-input:focus-visible {
+  box-shadow: 0 0 0 2px rgba(14, 126, 255, 0.7);
+}
+
+/* Grid + scrollbar rail sit side by side, matching the reference's walled-
+   off scrollbar column. */
+.skills-grid-row {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.skills-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  /* Pins the visible window to exactly 9x5 slots (vanilla creative-inventory
+     proportions) regardless of how tall the viewport is, instead of
+     stretching to fill whatever vertical space the panel happens to have.
+     Anything past 5 rows scrolls — otherwise the custom Scrollbar thumb
+     always sat at 100% (nothing to scroll) and never did anything. */
+  aspect-ratio: 9 / 5;
+  align-content: start;
+  /* Thin light seams between wells — the panel grey showing through, like
+     the reference's slot separators. */
+  gap: 2px;
+  overflow-y: auto;
+  /* The native scrollbar is fully replaced by the custom Scrollbar
+     component (browser `::-webkit-scrollbar` styling can't reproduce the
+     bevel/grip-tick thumb the reference uses) — this element still scrolls
+     via wheel/drag/keyboard, it just never paints its own bar. */
+  scrollbar-width: none;
+}
+.skills-grid::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom scrollbar rail — see Scrollbar.tsx. Black outer border, white
+   inset ring, panel grey (#c6c6c6) frame around a static slot-grey
+   (#8b8b8b) rail that never moves — only the small striped thumbtack
+   (.skills-scrollbar-thumb) slides along it to show scroll position, so
+   scrolling reads as "a pin moving on a fixed rail" rather than a big grey
+   slab resizing. */
+.skills-scrollbar-track {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  background-color: #c6c6c6;
+  border: 3px solid #000000;
+  box-shadow: inset 0 0 0 3px #ffffff;
+  cursor: pointer;
+}
+
+/* Static rail fill — always full height, purely decorative backdrop. */
+.skills-scrollbar-rail {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 3px;
+  bottom: 3px;
+  background-color: #8b8b8b;
+  pointer-events: none;
+}
+
+/* The thumbtack: fixed-size striped grip, the only element that moves. */
+.skills-scrollbar-thumb {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  height: 32px;
+  border: 2px solid #000000;
+  background-color: #c6c6c6;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #8b8b8b 0px,
+    #8b8b8b 3px,
+    #c6c6c6 3px,
+    #c6c6c6 6px
+  );
+  cursor: grab;
+  touch-action: none;
+}
+.skills-scrollbar-thumb:active {
+  cursor: grabbing;
+}
+
+/* One item slot — standard Minecraft inventory-slot bevel: dark inset
+   well, light top/left, dark bottom/right. Purely decorative; hover/focus
+   only lightens the well and reveals the name tooltip, no click action. */
+.mc-slot {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #8b8b8b;
+  border-style: solid;
+  border-width: 2px;
+  border-top-color: #373737;
+  border-left-color: #373737;
+  border-bottom-color: #ffffff;
+  border-right-color: #ffffff;
+  cursor: default;
+  outline: none;
+}
+.mc-slot:hover,
+.mc-slot:focus-visible {
+  /* Vanilla hover: the well lightens under the cursor. */
+  background-color: #b8b8b8;
+}
+
+/* Trailing filler wells so the grid always ends on a full row (see
+   SkillGrid) — identical chrome, no content, no hover affordance. */
+.mc-slot--empty:hover {
+  background-color: #8b8b8b;
+}
+
+/* skillicons.dev asset: ships its own dark rounded tile baked into the
+   SVG, so it renders full-size with no extra chrome. */
+.mc-slot-img {
+  display: block;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* CSS-drawn stand-in for that same tile, wrapped around manual SVGs and
+   react-icons glyphs so every source reads identically in the grid:
+   #242938 + ~23% corner radius, matching the skillicons dark theme
+   (fill #242938, rx 60 on a 256 viewbox). */
+.mc-slot-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 86%;
+  height: 86%;
+  border-radius: 23%;
+  background-color: #242938;
+}
+/* Manual raw-logo SVG rendered AS the badge (img carries both classes):
+   padding insets the artwork the way skillicons inset theirs. */
+img.mc-slot-badge {
+  box-sizing: border-box;
+  padding: 18%;
+}
+
+/* react-icons / Tabler-fallback glyph inside the badge. Color comes from
+   each skill's brand hex (Simple Icons default to `currentColor`, i.e. no
+   color at all until one is supplied — see SkillSlot.tsx). */
+.mc-slot-glyph {
+  width: 60%;
+  height: 60%;
+  pointer-events: none;
+}
+/* Item-name tooltip — dark box, light border, small font: same visual
+   language as a vanilla Minecraft item tooltip. Portaled to document.body
+   (see SkillSlot.tsx) and positioned via fixed coordinates computed from
+   the slot's own bounding rect, so it always renders above the grid's
+   `overflow-y: auto` instead of being clipped by it — a plain CSS
+   `position: absolute` tooltip inside the slot would get cut off for every
+   top-row item, which is exactly the row most likely to be hovered.
+   Defaults to sitting above the slot; SkillSlot flips it to
+   `--below` for slots too close to the top of the viewport to fit it,
+   rather than reserving a permanent dead gap under the search bar for
+   every row just to make room for the worst case. */
+.mc-slot-tooltip {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  z-index: 100;
+  padding: 3px 6px;
+  background-color: #100010;
+  border: 1px solid #2d1a5e;
+  white-space: nowrap;
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.7rem;
+  color: #ffffff;
+  text-shadow: none;
+  pointer-events: none;
+}
+.mc-slot-tooltip--below {
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 480px) {
+  .mc-tab {
+    height: 36px;
+    padding: 0 2px;
+    border-width: 7px;
+    border-image-width: 7px;
+  }
+  .mc-tab-label {
+    font-size: 0.55rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .skills-search-label {
+    font-size: 0.75rem;
+  }
+}
+
+.server-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.server-name {
+  font-family: var(--font-monocraft);
+  font-size: 1.1rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #3f3f3f;
+}
+
+.server-tagline {
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.8rem;
+  color: #a8a8a8;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.server-tagline--muted {
+  color: #7a7a7a;
+}
+
+.server-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+/* MC-native "Can't connect to server" flavor text — replaces the MOTD line
+   on offline rows, same red as the game's server browser. */
+.server-cantconnect {
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.8rem;
+  color: #ff5555;
+  text-shadow: 1px 1px 0 #3f1515;
+  line-height: 1.4;
+}
+
+/* Ping / connection glyph — the real MC ping sprite, scaled 2x and kept
+   crisp with pixelated rendering. */
+.ping-indicator {
+  display: block;
+  width: 20px;
+  height: 16px;
+  image-rendering: pixelated;
+}
+
+/* Offline rows: full bars faded to grey — never an empty meta column. */
+.ping-indicator--faded {
+  filter: grayscale(1) brightness(0.8);
+  opacity: 0.45;
+}
+
+/* ---- Project "Pokédex" card modal --------------------------------- */
+
+/* Plain darkening scrim behind the modal — no texture. */
+.server-overlay {
+  background-color: rgba(0, 0, 0, 0.65);
+}
+
+/* Outer card: a Minecraft stone frame (button.png 9-slice with `fill`) with a
+   thin dark outer ring. Holds the header banner, screenshots, chips, stat
+   box and description as stacked zones — one continuous view, no tabs. */
+.pdx-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(820px, 96vw);
+  max-height: 94vh;
+  overflow-y: auto;
+  padding: 12px;
+  /* Solid dark fill (matching the backdrop) instead of the stone border-image
+     fill, so the full scroll height stays dark even past the visible area. */
+  background-color: #1b1e2a;
+  border-style: solid;
+  border-width: 9px;
+  border-image-source: url("/gui/button.png");
+  border-image-slice: 3;
+  border-image-width: 9px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 2px #141414;
+  outline: none;
+  /* Keep it scrollable when content overflows, but hide the scrollbar chrome. */
+  scrollbar-width: none;
+}
+.pdx-card::-webkit-scrollbar {
+  display: none;
+}
+
+/* Per-project "mini biome horizon" — inline SVG filling the inner panel,
+   behind the stone border frame, behind all content. */
+.pdx-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: auto;
+}
+/* Lift the stacked content zones above the biome background. The close
+   button keeps its own higher z-index from .pdx-close. */
+.pdx-banner,
+.pdx-subbar,
+.pdx-screenshots,
+.pdx-desc {
+  position: relative;
+  z-index: 1;
+}
+
+/* Locked (Solverminds): desaturate the whole card. */
+.pdx-card--locked {
+  filter: grayscale(1) brightness(0.82);
+}
+
+.pdx-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font-family: var(--font-monocraft);
+  font-size: 1.1rem;
+  text-shadow: 2px 2px 0 #3f3f3f;
+  cursor: pointer;
+  image-rendering: auto;
+}
+.pdx-close:hover {
+  color: #ffffa0;
+}
+
+/* 1. Header banner — dark obsidian strip with number + title. */
+.pdx-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 40px 8px 12px; /* clear the floating close button, banner is now the top row */
+  background-color: #15121b;
+  border: 2px solid #0a0810;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.08);
+  image-rendering: auto;
+}
+.pdx-banner-icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3);
+}
+.pdx-banner-num {
+  font-family: var(--font-monocraft);
+  font-size: 1rem;
+  color: #c9b8ff;
+  text-shadow: 1px 1px 0 #000;
+}
+.pdx-banner-title {
+  margin: 0;
+  font-family: var(--font-monocraft);
+  font-size: 1.4rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* Lighter sub-bar directly under the banner holding the tagline/category. */
+.pdx-subbar {
+  margin-top: -10px; /* sit flush against the banner */
+  padding: 5px 12px;
+  background-color: #2a2533;
+  border: 2px solid #0a0810;
+  border-top: 0;
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.78rem;
+  color: #b9b2c8;
+  line-height: 1.4;
+  image-rendering: auto;
+}
+
+/* 2. Screenshots — wrapper around the inline carousel (or a single
+   placeholder frame when there are no images yet). */
+.pdx-screenshots {
+  display: block;
+}
+/* A single framed screenshot with a thin wood border — used both for the
+   carousel's current shot and the empty placeholder. */
+.pdx-screenshot {
+  aspect-ratio: 16 / 9;
+  border-style: solid;
+  border-width: 5px;
+  border-image-source: url("/gui/item_frame.png");
+  border-image-slice: 3;
+  border-image-width: 5px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+.pdx-screenshot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.pdx-screenshot--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #4a4a4a;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: var(--font-monocraft);
+  font-size: 1rem;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 0 #2a2a2a;
+}
+
+/* 3. Parchment description box — reuses the journal book frame. */
+.pdx-desc {
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #3a2c18;
+  background-color: #ece5d1;
+  border: 18px solid transparent;
+  border-image: url("/gui/book/book_frame.png") 14 stretch;
+  image-rendering: pixelated;
+  padding: 12px 16px;
+}
+.pdx-desc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.pdx-desc-list li {
+  position: relative;
+  padding-left: 18px;
+}
+.pdx-desc-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  background-color: #6f5a3a;
+  /* tiny pixel diamond to match the MC aesthetic */
+  transform: rotate(45deg);
+}
+
+/* Live/repo links, appended below the bulleted overview inside the same
+   parchment box. */
+.pdx-desc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px dashed rgba(58, 44, 24, 0.35);
+}
+.pdx-desc-link {
+  color: #1f5c9c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.85rem;
+}
+.pdx-desc-link:hover,
+.pdx-desc-link:focus-visible {
+  color: #0d3a6b;
+}
+
+/* ── Inline screenshot carousel ──────────────────────────────────────────
+   Lives inside the Server Info window: one framed shot with ‹ › nav overlaid
+   on its edges, a counter, and an Instagram-style thumbnail strip below. */
+.pdx-carousel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pdx-carousel-stage {
+  position: relative;
+}
+.pdx-carousel-stage .pdx-screenshot {
+  width: 100%;
+}
+.pdx-carousel-stage .pdx-screenshot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ‹ › paging buttons, vertically centred over the frame's left/right edges. */
+.pdx-carousel-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 38px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background-color: rgba(21, 18, 27, 0.72);
+  border: 2px solid #0a0810;
+  color: #ffffff;
+  font-family: var(--font-monocraft);
+  font-size: 1.8rem;
+  line-height: 1;
+  text-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.pdx-carousel-nav:hover,
+.pdx-carousel-nav:focus-visible {
+  background-color: rgba(60, 52, 75, 0.92);
+  outline: none;
+}
+.pdx-carousel-nav--prev {
+  left: 8px;
+}
+.pdx-carousel-nav--next {
+  right: 8px;
+}
+.pdx-carousel-counter {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 2px 8px;
+  background-color: rgba(10, 8, 16, 0.78);
+  border: 1px solid #0a0810;
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.72rem;
+  color: #e5dff0;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* Reddit-style pagination dots. */
+.pdx-carousel-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  padding: 2px 0;
+}
+.pdx-carousel-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: #565266;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+.pdx-carousel-dot:hover,
+.pdx-carousel-dot:focus-visible {
+  background-color: #8f8aa3;
+  outline: none;
+}
+.pdx-carousel-dot--active {
+  background-color: #ececf2;
+  transform: scale(1.15);
+}
+
+@media (max-width: 640px) {
+  .pdx-carousel-nav {
+    width: 32px;
+    height: 48px;
+    font-size: 1.4rem;
+  }
+}
+
+/* ---- Experience (/experience) explorer map --------------------------- */
+
+/* Top-anchored, like .world-screen/.skills-screen — NOT vertically centered
+   (that was pushing the title down and reading as a different, bigger
+   layout than the other map/list pages use for theirs). */
+.experience-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh;
+  width: 100vw;
+  padding: 60px 1rem 1.5rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.experience-title {
+  flex: 0 0 auto;
+  margin: 0 0 1.25rem 0;
+  font-family: var(--font-monocraft);
+  font-size: 2rem;
+  color: #ffffff;
+  text-shadow: 3px 3px 0 #3f3f3f;
+  text-align: center;
+}
+
+/* Square in-game-style map panel: a Minecraft terrain fill (MapTerrain)
+   framed in the book_frame.png 9-slice. aspect-ratio 1/1 with a
+   width capped by BOTH viewport axes keeps it a true square that fits under
+   the title/back chrome on any screen without going cramped on wide ones. */
+.map-panel {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: min(90vw, 72vh);
+  max-width: 660px;
+  box-sizing: border-box;
+  background-color: #6fa049; /* grass fallback behind the terrain SVG */
+  border: 20px solid transparent;
+  border-image: url("/gui/book/book_frame.png") 14 stretch;
+  image-rendering: pixelated;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+/* ---- Terrain (MapTerrain.tsx) ----------------------------------------- */
+
+/* Chunky pixel terrain filling the panel interior, behind everything else.
+   preserveAspectRatio:none in the SVG lets the square grid stretch exactly
+   to the square panel with no letterboxing. */
+.map-terrain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* Faint vignette so the centered waypoints stay the focus over busy terrain. */
+.map-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(78% 78% at 50% 48%, transparent 55%, rgba(0, 0, 0, 0.4) 100%);
+}
+
+/* ---- Trail (MapTrail.tsx) --------------------------------------------- */
+
+/* Sits above the terrain, below the pins. Sized to the panel's measured
+   pixel dimensions (not a stretched 0-100 viewBox) so the dashed stroke
+   stays visually uniform. Drawn twice: a solid cream halo, then the dark
+   dash on top, so it reads over any terrain color. */
+.map-trail {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.map-trail-halo {
+  fill: none;
+  stroke: rgba(244, 238, 222, 0.85);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.map-trail-dash {
+  fill: none;
+  stroke: #2a1a0c;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 7 6;
+}
+
+/* ---- Pins (MapPin.tsx) -------------------------------------------------- */
+
+/* One pin: positioned by percentage (x/y from ExperienceScreen's
+   PIN_LAYOUT), centered on that point via the translate. Sits above the
+   terrain and trail. */
+.map-pin {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Plain hit target — see MapPin.tsx for why the transform/glow live one
+   level down instead of on this element. */
+.map-pin-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 6px;
+  cursor: pointer;
+}
+
+/* Flat square "planted flag" waypoint tag — deliberately axis-aligned (not
+   the earlier rotated-diamond look) with a small pennant notch at its base
+   so it reads as a marker planted on the map, not a floating gem. */
+.map-pin-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  background-color: #ddc9a3;
+  border: 2px solid #4a3320;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.35),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.25);
+  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+.map-pin-marker::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #4a3320;
+}
+
+.map-pin-xmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60%;
+  height: 60%;
+}
+.map-pin-xmark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.map-pin-button:hover .map-pin-marker,
+.map-pin-button:focus-visible .map-pin-marker {
+  transform: scale(1.1) translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.35),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.25),
+    0 0 10px rgba(255, 213, 90, 0.9);
+}
+
+/* Label sits on live terrain now, so it needs its own contrast: white text
+   on a translucent dark pill rather than bare ink on parchment. */
+.map-pin-label {
+  max-width: 120px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background-color: rgba(20, 16, 10, 0.72);
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #000000;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ---- Player sprite (PlayerSprite.tsx) ---------------------------------- */
+
+/* Positioned entirely by the offset-path/offset-distance set inline in
+   PlayerSprite — top/left here are just the (0,0) anchor CSS motion path
+   measures from. Sits above the pins (z-index 4) so it stays visible when
+   parked on a waypoint. */
+.player-sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.65)) drop-shadow(0 0 3px rgba(0, 0, 0, 0.45));
+}
+
+@media (max-width: 640px) {
+  .map-panel {
+    width: min(92vw, 68vh);
+    border-width: 14px;
+  }
+  .map-pin-marker {
+    width: 36px;
+    height: 36px;
+  }
+  .map-pin-marker::after {
+    bottom: -6px;
+    border-left-width: 5px;
+    border-right-width: 5px;
+    border-top-width: 6px;
+  }
+  .map-pin-label {
+    max-width: 84px;
+    font-size: 0.6rem;
+  }
+  .player-sprite svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* ---- Side panel (ExperienceSidePanel.tsx) ------------------------------ */
+
+/* Reuses the map's own book_frame parchment chrome, styled as a field-notes
+   page sliding out beside the map rather than a foreign dialog. */
+.experience-drawer {
+  /* .journal-heading/.journal-subtle/.journal-prose (About) read these as
+     custom properties, but they're only declared inside .journal-page's own
+     scope — redeclare them here so those classes resolve to real ink colors
+     instead of falling through to an inherited default. The explicit `color`
+     below covers .pdx-desc-list too, which has no color of its own and
+     otherwise inherits the same undefined default. */
+  --ink: #3a2c18;
+  --ink-soft: #5a4830;
+  color: var(--ink-soft);
+
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  background-color: #ece5d1;
+  border-style: solid;
+  border-image: url("/gui/book/book_frame.png") 14 stretch;
+  image-rendering: pixelated;
+  overflow-y: auto;
+  outline: none;
+}
+
+.experience-drawer--right {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: min(400px, 92vw);
+  border-width: 20px;
+  box-shadow: -6px 0 24px rgba(0, 0, 0, 0.4);
+}
+
+.experience-drawer--bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-height: 70vh;
+  border-width: 16px;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.4);
+}
+
+.experience-drawer-close {
+  align-self: flex-end;
+  flex: 0 0 auto;
+  background: transparent;
+  border: 0;
+  padding: 2px 6px 10px;
+  font-family: var(--font-monocraft), monospace;
+  font-size: 0.85rem;
+  color: #3a2c18;
+  cursor: pointer;
+}
+.experience-drawer-close:hover,
+.experience-drawer-close:focus-visible {
+  color: #6f5a3a;
+}
+
+.experience-drawer-body {
+  padding: 0 6px 10px;
+}
+
+/* ---- "Creating World" initial-load screen -------------------------- */
+
+/* Full-viewport tiled dirt, darkened like the vanilla loading/menu dirt
+   (a flat black wash over the 16x16 texture). Crossfades out to reveal the
+   title screen already mounted behind it. */
+.world-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 1rem;
+  background-color: #000000;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+    url("/loading/dirt.png");
+  background-repeat: repeat;
+  background-size: cover, 64px 64px; /* 16px texture at 2x */
+  image-rendering: pixelated;
+  transition: opacity 400ms ease;
+}
+.world-loader--fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.world-loader-percent {
+  font-family: var(--font-monocraft), monospace;
+  font-size: 1.6rem;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #3f3f3f;
+}
+
+/* Thin near-black outer frame + a fixed gray matting ring around the canvas
+   (matches reference). The matting is static chrome, not part of the
+   animated fill — it stays visible at 100% too, when the canvas itself is
+   solid white, so the square always reads as gray-bordered white/green/blue,
+   never edge-to-edge white. */
+.world-loader-grid-frame {
+  border: 3px solid #141414;
+  background-color: #9a9a9a;
+  padding: 20px;
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.45);
+}
+
+.world-loader-grid {
+  display: block;
+  width: min(180px, 58vw);
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* Fixed Pro Tip line — plain white, normal weight, body font. */
+.world-loader-tip {
+  font-family: var(--font-monocraft), monospace;
+  font-weight: normal;
+  font-size: 0.95rem;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #3f3f3f;
+  text-align: center;
+  max-width: 90vw;
+}
+
