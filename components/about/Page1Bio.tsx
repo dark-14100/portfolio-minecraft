@@ -23,16 +23,16 @@ export function Page1Bio() {
     <>
       <div className="absolute" style={{ top: '9%', left: '10.5%', width: '83%' }}>
         <h1 className="font-semibold text-[32px] leading-tight text-black mb-3">
-          Hey, I'm Aditya
+          Hey, I&apos;m Aditya
         </h1>
         <div className="text-[18px] leading-snug text-black">
           <p className="mb-4">
-            I'm a developer from Chennai who loves building AI-powered applications and
+            I&apos;m a developer from Chennai who loves building AI-powered applications and
             scalable backend systems.
           </p>
           <p>
-            I'm currently studying at IIIT Kottayam while pursuing a BS in Data Science
-            from IIT Madras. Outside of tech, you'll find me playing cricket or strumming
+            I&apos;m currently studying at IIIT Kottayam while pursuing a BS in Data Science
+            from IIT Madras. Outside of tech, you&apos;ll find me playing cricket or strumming
             my guitar.
           </p>
         </div>
