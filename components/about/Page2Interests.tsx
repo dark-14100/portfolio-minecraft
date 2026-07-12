@@ -5,6 +5,15 @@ import { ScrapbookDoodle } from './ScrapbookDoodle';
  * children of the existing `<Page>` leaf wrapper (see SpreadIntro.tsx),
  * which already supplies the parchment background, leather frame, and
  * "Page X of Y" header — this component only contributes its own content.
+ *
+ * The "Things I Enjoy" list's font sizes/icon boxes/gaps use `cqh` (see
+ * Page1Bio's docstring for the full rationale) instead of fixed px — the
+ * leaf's rendered width barely moves across real laptop viewports but its
+ * height swings hard with window.innerHeight, and this list's fixed-px row
+ * height meant the last row ("Building Stuff") got clipped under
+ * `overflow: hidden` on shorter screens. Calibrated against the same
+ * 723px-tall reference leaf as Page1Bio: 24px/20px/40px/12px become
+ * 3.32/2.766/5.533/1.66 (px ÷ 723 × 100).
  */
 
 // These three are direct Figma exports with rotation already baked into the
@@ -29,7 +38,7 @@ const enjoyList = [
 
 export function Page2Interests() {
   return (
-    <>
+    <div className="absolute inset-0" style={{ containerType: 'size' }}>
       {/* Item-frame texture sits behind the photo as its border — sized
           noticeably larger than the photo so its brown edge actually shows
           (a thin reveal just read as a black sliver). Both already rotated
@@ -76,12 +85,20 @@ export function Page2Interests() {
           Tightened top offset + gaps so all 4 rows clear the page bottom
           instead of the last one clipping under overflow-hidden. */}
       <div className="absolute" style={{ top: '59%', left: '1%', width: '58.5%' }}>
-        <h2 className="font-semibold text-[24px] text-black mb-3">Things I Enjoy</h2>
+        <h2
+          className="font-semibold text-black"
+          style={{ fontSize: '3.32cqh', marginBottom: '1.66cqh' }}
+        >
+          Things I Enjoy
+        </h2>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col" style={{ gap: '1.66cqh' }}>
           {enjoyList.map((item) => (
             <div key={item.label} className="flex items-center gap-4">
-              <div className="w-10 h-10 flex items-center justify-center shrink-0">
+              <div
+                className="flex items-center justify-center shrink-0"
+                style={{ width: '5.533cqh', height: '5.533cqh' }}
+              >
                 <img
                   src={item.icon}
                   alt=""
@@ -89,11 +106,11 @@ export function Page2Interests() {
                   className="max-w-full max-h-full object-contain select-none pointer-events-none"
                 />
               </div>
-              <p className="text-[20px] text-black">{item.label}</p>
+              <p className="text-black" style={{ fontSize: '2.766cqh' }}>{item.label}</p>
             </div>
           ))}
         </div>
       </div>
-    </>
+    </div>
   );
 }
