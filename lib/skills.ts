@@ -17,6 +17,8 @@ import {
   SiOllama,
   SiLmstudio,
   SiNeo4J,
+  SiJupyter,
+  SiGooglecolab,
 } from "react-icons/si";
 import {
   TbGitBranch,
@@ -224,6 +226,18 @@ export const skills: Skill[] = [
     name: "LM Studio",
     categories: ["AI", "MLOps"],
     icon: reactIcon(SiLmstudio, "#FFFFFF"),
+  },
+  {
+    id: "jupyter",
+    name: "Jupyter Notebook",
+    categories: ["AI", "MLOps"],
+    icon: reactIcon(SiJupyter, "#F37626"),
+  },
+  {
+    id: "colab",
+    name: "Google Colab",
+    categories: ["AI", "MLOps"],
+    icon: reactIcon(SiGooglecolab, "#F9AB00"),
   },
   {
     id: "chromadb",
