@@ -39,7 +39,7 @@ export function Page1Bio() {
       </div>
 
       {/* Tree anchor, bottom-left */}
-      <ScrapbookDoodle src={imgTree} top="62%" left="6%" width="38%" />
+      <ScrapbookDoodle src={imgTree} top="62%" left="2.5%" width="38%" />
 
       {/* Bee scatter in the open space above the tree — two flipped so it
           doesn't read as one repeated sticker */}
