@@ -1,0 +1,99 @@
+import { ScrapbookDoodle } from './ScrapbookDoodle';
+
+/**
+ * Right leaf of spread 1 (page 2) of the About/Journal book. Rendered as
+ * children of the existing `<Page>` leaf wrapper (see SpreadIntro.tsx),
+ * which already supplies the parchment background, leather frame, and
+ * "Page X of Y" header — this component only contributes its own content.
+ */
+
+// These three are direct Figma exports with rotation already baked into the
+// pixels (angles pre-aligned) — no CSS `rotate()` should be applied to them.
+const imgPolaroid = '/gui/book/about/photo-final.png';
+const imgFrame = '/gui/book/about/frame-final.png';
+const imgFlower = '/gui/book/about/flower-final.png';
+const imgGuitarAccent = '/gui/book/about/guitar-final.png';
+
+const imgIconGuitar = '/gui/book/about/icon-guitar.png';
+const imgIconCricket = '/gui/book/about/icon-cricket.png';
+const imgIconPhysics = '/gui/book/about/icon-physics.png';
+const imgIconBuilding = '/gui/book/about/icon-building.png';
+const imgHeadphones = '/gui/book/about/icon-headphones.png';
+
+const enjoyList = [
+  { icon: imgIconGuitar, label: 'Guitar' },
+  { icon: imgIconCricket, label: 'Cricket' },
+  { icon: imgIconPhysics, label: 'Physics' },
+  { icon: imgIconBuilding, label: 'Building Stuff' },
+];
+
+export function Page2Interests() {
+  return (
+    <>
+      {/* Item-frame texture sits behind the photo as its border — sized
+          noticeably larger than the photo so its brown edge actually shows
+          (a thin reveal just read as a black sliver). Both already rotated
+          to match, so neither needs a CSS transform. */}
+      <img
+        src={imgFrame}
+        alt=""
+        draggable={false}
+        className="absolute select-none pointer-events-none"
+        style={{ top: '8%', left: '17%', width: '59%' }}
+      />
+      <img
+        src={imgPolaroid}
+        alt="Aditya playing guitar"
+        draggable={false}
+        className="absolute select-none pointer-events-none scale-105"
+        style={{ top: '11%', left: '21%', width: '51%' }}
+      />
+
+      <ScrapbookDoodle src={imgFlower} top="9%" left="12%" width="16%" />
+
+      {/* Guitar accent leaning off the photo's bottom-right corner — shifted
+          up so the guitar's body (the lower portion of the source image,
+          not the transparent canvas edge) is what overlaps the corner. */}
+      <ScrapbookDoodle
+        src={imgGuitarAccent}
+        top="31%"
+        left="59%"
+        width="36%"
+        className="drop-shadow-lg"
+      />
+
+      {/* Headphones, right of the "Things I Enjoy" list */}
+      <img
+        src={imgHeadphones}
+        alt=""
+        draggable={false}
+        className="absolute select-none pointer-events-none scale-110"
+        style={{ top: '61%', left: '45%', width: '42%' }}
+      />
+
+      {/* Things I Enjoy list — flex row per item so every icon sits in an
+          identical bounding box regardless of its source PNG's padding.
+          Tightened top offset + gaps so all 4 rows clear the page bottom
+          instead of the last one clipping under overflow-hidden. */}
+      <div className="absolute" style={{ top: '59%', left: '1%', width: '58.5%' }}>
+        <h2 className="font-semibold text-[24px] text-black mb-3">Things I Enjoy</h2>
+
+        <div className="flex flex-col gap-3">
+          {enjoyList.map((item) => (
+            <div key={item.label} className="flex items-center gap-4">
+              <div className="w-10 h-10 flex items-center justify-center shrink-0">
+                <img
+                  src={item.icon}
+                  alt=""
+                  draggable={false}
+                  className="max-w-full max-h-full object-contain select-none pointer-events-none"
+                />
+              </div>
+              <p className="text-[20px] text-black">{item.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
