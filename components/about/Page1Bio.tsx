@@ -11,12 +11,12 @@ import { ScrapbookDoodle } from './ScrapbookDoodle';
  * never overlap, regardless of the leaf's actual aspect ratio.
  */
 
-const imgTree = '/gui/book/about/tree.png';
+const imgTree = '/gui/book/about_pg1and2/tree.png';
 // bee-1 and bee-3 are pixel-identical; bee-2 is a differently-oriented
 // sprite, so it's excluded here — every bee on the page must face the same
 // direction, matching the spec. Two instances are mirrored via the `flip`
 // prop so the scatter doesn't read as one repeated sticker.
-const imgBee = '/gui/book/about/bee-1.png';
+const imgBee = '/gui/book/about_pg1and2/bee-1.png';
 
 export function Page1Bio() {
   return (

@@ -9,16 +9,16 @@ import { ScrapbookDoodle } from './ScrapbookDoodle';
 
 // These three are direct Figma exports with rotation already baked into the
 // pixels (angles pre-aligned) — no CSS `rotate()` should be applied to them.
-const imgPolaroid = '/gui/book/about/photo-final.png';
-const imgFrame = '/gui/book/about/frame-final.png';
-const imgFlower = '/gui/book/about/flower-final.png';
-const imgGuitarAccent = '/gui/book/about/guitar-final.png';
+const imgPolaroid = '/gui/book/about_pg1and2/photo-final.png';
+const imgFrame = '/gui/book/about_pg1and2/frame-final.png';
+const imgFlower = '/gui/book/about_pg1and2/flower-final.png';
+const imgGuitarAccent = '/gui/book/about_pg1and2/guitar-final.png';
 
-const imgIconGuitar = '/gui/book/about/icon-guitar.png';
-const imgIconCricket = '/gui/book/about/icon-cricket.png';
-const imgIconPhysics = '/gui/book/about/icon-physics.png';
-const imgIconBuilding = '/gui/book/about/icon-building.png';
-const imgHeadphones = '/gui/book/about/icon-headphones.png';
+const imgIconGuitar = '/gui/book/about_pg1and2/icon-guitar.png';
+const imgIconCricket = '/gui/book/about_pg1and2/icon-cricket.png';
+const imgIconPhysics = '/gui/book/about_pg1and2/icon-physics.png';
+const imgIconBuilding = '/gui/book/about_pg1and2/icon-building.png';
+const imgHeadphones = '/gui/book/about_pg1and2/icon-headphones.png';
 
 const enjoyList = [
   { icon: imgIconGuitar, label: 'Guitar' },
