@@ -13,12 +13,8 @@ interface OptionsMenuProps {
 export default function OptionsMenu({ open, onClose }: OptionsMenuProps) {
   const { playClick } = useAudio();
 
-  const musicVolume = useSettingsStore((s) => s.musicVolume);
-  const sfxVolume = useSettingsStore((s) => s.sfxVolume);
   const panoramaSpeed = useSettingsStore((s) => s.panoramaSpeed);
   const timeOfDay = useSettingsStore((s) => s.timeOfDay);
-  const setMusicVolume = useSettingsStore((s) => s.setMusicVolume);
-  const setSfxVolume = useSettingsStore((s) => s.setSfxVolume);
   const setPanoramaSpeed = useSettingsStore((s) => s.setPanoramaSpeed);
   const toggleTimeOfDay = useSettingsStore((s) => s.toggleTimeOfDay);
 
@@ -50,26 +46,6 @@ export default function OptionsMenu({ open, onClose }: OptionsMenuProps) {
       <h2 className="mc-overlay-title">Options</h2>
 
       <div className="mc-options-grid">
-        <PixelSlider
-          label="Music"
-          value={musicVolume}
-          min={0}
-          max={100}
-          step={5}
-          onChange={setMusicVolume}
-          formatValue={(v) => (v === 0 ? "OFF" : `${v}%`)}
-        />
-
-        <PixelSlider
-          label="Sound"
-          value={sfxVolume}
-          min={0}
-          max={100}
-          step={5}
-          onChange={setSfxVolume}
-          formatValue={(v) => (v === 0 ? "OFF" : `${v}%`)}
-        />
-
         <PixelSlider
           label="Panorama Speed"
           value={panoramaSpeed}
