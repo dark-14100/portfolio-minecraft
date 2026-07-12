@@ -1,5 +1,4 @@
 import { useSettingsStore } from "@/store/settingsStore";
-import { useUIStore } from "@/store/uiStore";
 import type { Command, CommandContext, CommandResult } from "./types";
 
 /** Parse + clamp an integer arg; returns null if not a finite number. */
@@ -91,18 +90,22 @@ export const commands: Command[] = [
   // ---- Tier 2: navigation -------------------------------------------------
   {
     name: "tp",
-    usage: "/tp <home|about|projects|skills|contact>",
+    usage: "/tp <home|about|projects|skills|experience>",
     description: "Teleport to a page.",
     aliases: ["go", "goto"],
     argHints: (pre) =>
-      pre.length === 0 ? ["home", "about", "projects", "skills", "contact"] : [],
+      pre.length === 0 ? ["home", "about", "projects", "skills", "experience"] : [],
     run: (args, ctx): CommandResult => {
       const dest = args[0]?.toLowerCase();
       // Routes that exist today.
-      const routes: Record<string, string> = { home: "/", about: "/about" };
+      const routes: Record<string, string> = {
+        home: "/",
+        about: "/about",
+        experience: "/experience",
+      };
       // Known destinations that aren't built yet — registered so they give a
       // friendly message instead of navigating to a 404.
-      const notBuilt = ["projects", "skills", "contact"];
+      const notBuilt = ["projects", "skills"];
 
       if (dest && routes[dest]) {
         ctx.router.push(routes[dest]);
@@ -112,22 +115,9 @@ export const commands: Command[] = [
         return { message: `"${dest}" isn't built yet — hang tight.` };
       }
       return {
-        message: "Usage: /tp <home|about|projects|skills|contact>",
+        message: "Usage: /tp <home|about|projects|skills|experience>",
         isError: true,
       };
-    },
-  },
-
-  {
-    name: "mail",
-    usage: "/mail",
-    description: "Open the contact letter.",
-    aliases: ["tell"],
-    // Opens the same globally-mounted <ContactModal> the title-screen
-    // envelope button does, via the shared uiStore — one source of truth.
-    run: (): CommandResult => {
-      useUIStore.getState().openContact();
-      return { message: "Opening your letter…" };
     },
   },
 
