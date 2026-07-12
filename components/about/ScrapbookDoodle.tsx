@@ -5,6 +5,7 @@ interface ScrapbookDoodleProps {
   width: string; // percentage string relative to the page, e.g. "28.7%"
   rotate?: number;
   className?: string;
+  flip?: boolean;
 }
 
 /**
@@ -19,6 +20,7 @@ export function ScrapbookDoodle({
   left,
   width,
   rotate = 0,
+  flip = false,
   className = '',
 }: ScrapbookDoodleProps) {
   return (
@@ -31,7 +33,7 @@ export function ScrapbookDoodle({
         top,
         left,
         width,
-        transform: `rotate(${rotate}deg)`,
+        transform: `rotate(${rotate}deg) scaleX(${flip ? -1 : 1})`,
       }}
     />
   );
