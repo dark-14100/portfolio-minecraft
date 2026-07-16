@@ -43,7 +43,7 @@ export function Page1Bio() {
         >
           Hey, I&apos;m Aditya
         </h1>
-        <div className="leading-snug text-black" style={{ fontSize: '2.49cqh' }}>
+        <div className="leading-snug text-black" style={{ fontSize: '3.12cqh' }}>
           <p style={{ marginBottom: '2.213cqh' }}>
             I&apos;m a developer from Chennai who loves building AI-powered applications and
             scalable backend systems.

@@ -22,10 +22,17 @@ const imgSpotify = '/gui/book/about_pg5and6/spotify-logo.png';
 const imgTree = '/gui/book/about_pg1and2/tree.png';
 const imgBee = '/gui/book/about_pg1and2/bee-1.png';
 
-// Spotify's default "full" track embed is authored at 480x352 (album art +
-// controls) — locking the container to that ratio keeps the player's own
-// proportions correct as the leaf scales, since Spotify's iframe fills
-// whatever box it's given rather than reporting a natural size.
+// Spotify's default "full" track embed is laid out with fixed internal
+// px (fonts, padding) tuned for ~480x352 — it doesn't scale down, so
+// squeezing it into a smaller box (to fit between the header and the
+// bee/tree doodles below, only ~41% of the leaf's height) just clips its
+// content instead of shrinking it. Spotify's "compact" embed is a
+// single-row layout (thumbnail + title/artist + play button) designed to
+// reflow safely at small sizes instead — it's triggered purely by giving
+// the iframe Spotify's documented compact height, 152px, used as a fixed
+// px value below rather than leaf-relative: the leaf's rendered width
+// barely moves across real viewports but its height swings 540-790px, so
+// a % height would drift in and out of the 152px breakpoint.
 const spotifyTrackId = '2jdAk8ATWIL3dwT47XpRfu';
 
 export function Page6Repeat() {
@@ -42,7 +49,7 @@ export function Page6Repeat() {
         />
       </div>
 
-      <div className="absolute" style={{ top: '19%', left: '1%', width: '90%', aspectRatio: '475 / 340' }}>
+      <div className="absolute" style={{ top: '25%', left: '1%', width: '90%', height: '152px' }}>
         <iframe
           title="Spotify player — On Repeat"
           src={`https://open.spotify.com/embed/track/${spotifyTrackId}?utm_source=generator`}
