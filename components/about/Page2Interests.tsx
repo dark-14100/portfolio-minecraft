@@ -1,3 +1,4 @@
+import { ScaleToFit } from './ScaleToFit';
 import { ScrapbookDoodle } from './ScrapbookDoodle';
 
 /**
@@ -6,14 +7,19 @@ import { ScrapbookDoodle } from './ScrapbookDoodle';
  * which already supplies the parchment background, leather frame, and
  * "Page X of Y" header — this component only contributes its own content.
  *
- * The "Things I Enjoy" list's font sizes/icon boxes/gaps use `cqh` (see
- * Page1Bio's docstring for the full rationale) instead of fixed px — the
- * leaf's rendered width barely moves across real laptop viewports but its
- * height swings hard with window.innerHeight, and this list's fixed-px row
- * height meant the last row ("Building Stuff") got clipped under
- * `overflow: hidden` on shorter screens. Calibrated against the same
- * 723px-tall reference leaf as Page1Bio: 24px/20px/40px/12px become
- * 3.32/2.766/5.533/1.66 (px ÷ 723 × 100).
+ * Content is authored at a fixed 560x723 canvas and scaled to fit the
+ * leaf's actual box via `ScaleToFit` (see its docstring, and Page1Bio's)
+ * instead of the previous per-element `cqh`/`cqw`/`calc()` mix — that
+ * approach needed a bespoke `calc(% + Ncqw)` fix here (the list colliding
+ * with the polaroid photo above it) and then broke again on Page3Build in
+ * the same session, because different elements were scaling on different
+ * axes and could drift out of proportion with each other. Scaling one
+ * rigid 560x723 block means every element here — photo, frame, doodles,
+ * list, headphones — moves together in lockstep; nothing can drift.
+ * Percent-based `top`/`left`/`width` (frame/photo/doodles) work unchanged
+ * against a fixed-size canvas; the old `cqh` list values and the `calc()`
+ * offsets became plain px (× 723 ÷ 100, and × 560 ÷ 100 for the former
+ * `cqw` terms).
  */
 
 // These three are direct Figma exports with rotation already baked into the
@@ -38,7 +44,7 @@ const enjoyList = [
 
 export function Page2Interests() {
   return (
-    <div className="absolute inset-0" style={{ containerType: 'size' }}>
+    <ScaleToFit width={560} height={723}>
       {/* Item-frame texture sits behind the photo as its border — sized
           noticeably larger than the photo so its brown edge actually shows
           (a thin reveal just read as a black sliver). Both already rotated
@@ -77,27 +83,22 @@ export function Page2Interests() {
         alt=""
         draggable={false}
         className="absolute select-none pointer-events-none scale-110"
-        style={{ top: '61%', left: '45%', width: '42%' }}
+        style={{ top: 421, left: '45%', width: '42%' }}
       />
 
       {/* Things I Enjoy list — flex row per item so every icon sits in an
-          identical bounding box regardless of its source PNG's padding.
-          Tightened top offset + gaps so all 4 rows clear the page bottom
-          instead of the last one clipping under overflow-hidden. */}
-      <div className="absolute" style={{ top: '59%', left: '1%', width: '58.5%' }}>
-        <h2
-          className="font-semibold text-black"
-          style={{ fontSize: '3.32cqh', marginBottom: '1.66cqh' }}
-        >
+          identical bounding box regardless of its source PNG's padding. */}
+      <div className="absolute" style={{ top: 404, left: '1%', width: '58.5%' }}>
+        <h2 className="font-semibold text-black" style={{ fontSize: 24, marginBottom: 12 }}>
           Things I Enjoy
         </h2>
 
-        <div className="flex flex-col" style={{ gap: '1.66cqh' }}>
+        <div className="flex flex-col" style={{ gap: 12 }}>
           {enjoyList.map((item) => (
             <div key={item.label} className="flex items-center gap-4">
               <div
                 className="flex items-center justify-center shrink-0"
-                style={{ width: '5.533cqh', height: '5.533cqh' }}
+                style={{ width: 40, height: 40 }}
               >
                 <img
                   src={item.icon}
@@ -106,11 +107,11 @@ export function Page2Interests() {
                   className="max-w-full max-h-full object-contain select-none pointer-events-none"
                 />
               </div>
-              <p className="text-black" style={{ fontSize: '2.766cqh' }}>{item.label}</p>
+              <p className="text-black" style={{ fontSize: 20 }}>{item.label}</p>
             </div>
           ))}
         </div>
       </div>
-    </div>
+    </ScaleToFit>
   );
 }

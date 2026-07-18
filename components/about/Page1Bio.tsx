@@ -1,3 +1,4 @@
+import { ScaleToFit } from './ScaleToFit';
 import { ScrapbookDoodle } from './ScrapbookDoodle';
 
 /**
@@ -6,24 +7,21 @@ import { ScrapbookDoodle } from './ScrapbookDoodle';
  * which already supplies the parchment background, leather frame, and
  * "Page X of Y" header — this component only contributes its own content.
  *
+ * Content is authored at a fixed 560x723 canvas (this page's original
+ * design/screenshot size, ~1440x900) and scaled to fit the leaf's actual
+ * rendered box via `ScaleToFit` — see that component's docstring for why
+ * (in short: the leaf's width barely moves across real viewports but its
+ * height swings hard, 540-790px, and scaling one rigid block on both axes
+ * at once is what guarantees text and doodles never drift into each other,
+ * instead of hand-tuning `cqw`/`cqh` per element). Percentage-based
+ * `top`/`left`/`width` (h1 wrapper, ScrapbookDoodle) work unchanged inside
+ * a fixed-size canvas — they're just relative to a constant instead of a
+ * variable, so no conversion needed there; only the old `cqh` font
+ * sizes/margins became plain px (× 723 ÷ 100).
+ *
  * Heading + prose share one flow container (rather than two independently
  * top-positioned blocks) so they stack by their own rendered height and
- * never overlap, regardless of the leaf's actual aspect ratio.
- *
- * Font sizes/margins use `cqh` (1cqh = 1% of the container's own height),
- * via `containerType: 'size'` on the wrapper below, instead of fixed px.
- * The leaf's rendered WIDTH barely moves across real laptop viewports —
- * react-pageflip clamps it near a constant ~560px — but its HEIGHT swings
- * hard (measured ~540px at 1366x768 vs ~790px at 1920x1080, react-pageflip
- * "stretch" sizing) since it tracks window.innerHeight (see OpenBook's
- * bookHeight). Fixed-px text kept its footprint constant while the tree/bee
- * doodles below it (positioned in %, which IS relative to height) crept
- * upward on shorter screens, so short-viewport laptops saw the bio text
- * collide with the bee scatter. cqh ties the text's rendered height to the
- * same axis the doodles already scale on, so the gap between them holds at
- * any leaf height. Values are calibrated against a 723px-tall leaf (this
- * page's original design/screenshot size, ~1440x900) — 32px/18px/16px/12px
- * become 4.427/2.49/2.213/1.66 (px ÷ 723 × 100).
+ * never overlap.
  */
 
 const imgTree = '/gui/book/about_pg1and2/tree.png';
@@ -35,16 +33,13 @@ const imgBee = '/gui/book/about_pg1and2/bee-1.png';
 
 export function Page1Bio() {
   return (
-    <div className="absolute inset-0" style={{ containerType: 'size' }}>
+    <ScaleToFit width={560} height={723}>
       <div className="absolute" style={{ top: '9%', left: '10.5%', width: '83%' }}>
-        <h1
-          className="font-semibold leading-tight text-black"
-          style={{ fontSize: '4.427cqh', marginBottom: '1.66cqh' }}
-        >
+        <h1 className="font-semibold leading-tight text-black" style={{ fontSize: 32, marginBottom: 12 }}>
           Hey, I&apos;m Aditya
         </h1>
-        <div className="leading-snug text-black" style={{ fontSize: '3.12cqh' }}>
-          <p style={{ marginBottom: '2.213cqh' }}>
+        <div className="leading-snug text-black" style={{ fontSize: 22.56 }}>
+          <p style={{ marginBottom: 16 }}>
             I&apos;m a developer from Chennai who loves building AI-powered applications and
             scalable backend systems.
           </p>
@@ -67,6 +62,6 @@ export function Page1Bio() {
       <ScrapbookDoodle src={imgBee} top="65%" left="83%" width="16%" flip={true} />
       <ScrapbookDoodle src={imgBee} top="74%" left="66%" width="16%" />
       <ScrapbookDoodle src={imgBee} top="79%" left="41%" width="16%" />
-    </div>
+    </ScaleToFit>
   );
 }

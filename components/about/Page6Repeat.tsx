@@ -2,6 +2,17 @@
  * Right leaf of spread 3 (page 6) of the About/Journal book. Rendered as
  * children of the existing `<Page>` leaf wrapper (see SpreadBeyond.tsx).
  *
+ * Content is authored at a fixed 560x723 canvas and scaled to fit the
+ * leaf's actual box via `ScaleToFit` (see its docstring, and Page1Bio's).
+ * This page's own layout was already plain `%` throughout (no `cqw`/`cqh`
+ * mixing), so it wasn't one of the pages that broke — wrapped here anyway
+ * for consistency with the rest of the book. The Spotify iframe's `height:
+ * 152px` deliberately stays an unscaled literal even inside the canvas:
+ * `transform: scale()` on an ancestor is purely visual/paint, it doesn't
+ * change a descendant's actual layout box, so the iframe's own internal
+ * document still sees a true 152px viewport and reliably picks Spotify's
+ * compact layout breakpoint regardless of the leaf's rendered size.
+ *
  * Position pulled from Figma (get_metadata on node 84:2, fileKey
  * MrWodstksESXJk3QaIciQ3): the header sits at the same top offset as
  * "Beyond Code" on the facing leaf. Figma marks this title Regular weight
@@ -16,6 +27,7 @@
  * moving it.
  */
 
+import { ScaleToFit } from './ScaleToFit';
 import { ScrapbookDoodle } from './ScrapbookDoodle';
 
 const imgSpotify = '/gui/book/about_pg5and6/spotify-logo.png';
@@ -37,7 +49,7 @@ const spotifyTrackId = '2jdAk8ATWIL3dwT47XpRfu';
 
 export function Page6Repeat() {
   return (
-    <div className="absolute inset-0">
+    <ScaleToFit width={560} height={723}>
       <div className="absolute flex items-center gap-3" style={{ top: '9.5%', left: '4%', width: '90%' }}>
         <h1 className="text-[24px] text-black">On Repeat</h1>
         <img
@@ -74,6 +86,6 @@ export function Page6Repeat() {
       <ScrapbookDoodle src={imgBee} top="65%" left="1%" width="16%" />
       <ScrapbookDoodle src={imgBee} top="74%" left="18%" width="16%" flip />
       <ScrapbookDoodle src={imgBee} top="79%" left="43%" width="16%" flip />
-    </div>
+    </ScaleToFit>
   );
 }

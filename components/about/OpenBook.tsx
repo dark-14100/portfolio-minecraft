@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import HTMLFlipBook from "react-pageflip";
 import type { SpreadIndex } from "./JournalExperience";
 import { useAudio } from "@/hooks/useAudio";
@@ -56,14 +56,24 @@ export default function OpenBook({ currentSpread, onSpreadChange, onClose }: Ope
   const { playPageTurn } = useAudio();
 
   // Recomputed on resize so the book always fits between the fixed corner
-  // controls and the bottom nav bar, however short the window is.
-  const [bookHeight, setBookHeight] = useState(MAX_BOOK_HEIGHT);
-  useEffect(() => {
+  // controls and the bottom nav bar, however short the window is. Lazily
+  // initialized from window.innerHeight (rather than defaulting to
+  // MAX_BOOK_HEIGHT and correcting post-mount) because HTMLFlipBook with
+  // size="stretch" only reads its height prop at mount to lock in an
+  // internal aspect ratio — a later correction shrinks this wrapper but
+  // leaves react-pageflip's page element sized off the stale ratio,
+  // clipping content on short viewports (see the key prop below for the
+  // resize-after-mount case).
+  const [bookHeight, setBookHeight] = useState(() => {
+    if (typeof window === "undefined") return MAX_BOOK_HEIGHT;
+    const available = window.innerHeight - RESERVED_VERTICAL_SPACE;
+    return Math.max(MIN_BOOK_HEIGHT, Math.min(MAX_BOOK_HEIGHT, available));
+  });
+  useLayoutEffect(() => {
     const computeHeight = () => {
       const available = window.innerHeight - RESERVED_VERTICAL_SPACE;
       setBookHeight(Math.max(MIN_BOOK_HEIGHT, Math.min(MAX_BOOK_HEIGHT, available)));
     };
-    computeHeight();
     window.addEventListener("resize", computeHeight);
     return () => window.removeEventListener("resize", computeHeight);
   }, []);
@@ -150,6 +160,11 @@ export default function OpenBook({ currentSpread, onSpreadChange, onClose }: Ope
         <div className="journal-spine" aria-hidden="true" />
 
         <HTMLFlipBook
+          // react-pageflip locks its internal aspect ratio at mount and
+          // doesn't reactively re-read height afterward — remount fully
+          // (rather than silently clipping) on a meaningful bookHeight
+          // change, e.g. a window resize or tablet rotation mid-session.
+          key={Math.round(bookHeight / 20)}
           ref={bookRef}
           className="journal-flipbook"
           style={{}}
