@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 interface ProjectIconProps {
-  src: string;
+  src?: string;
   alt: string;
   /** Rendered pixel size of the square icon. */
   size?: number;
@@ -22,7 +22,7 @@ export default function ProjectIcon({ src, alt, size = 64, locked = false }: Pro
 
   return (
     <div className="server-icon" style={{ width: size, height: size }}>
-      {!failed ? (
+      {src && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}

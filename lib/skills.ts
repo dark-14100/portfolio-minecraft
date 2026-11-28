@@ -220,6 +220,8 @@ export const skills: Skill[] = [
     categories: ["AI", "MLOps"],
     icon: reactIcon(SiHuggingface, "#FFD21E"),
   },
+  { id: "groq", name: "Groq", categories: ["AI"], icon: manualIcon("/icons/groq.svg", TbServer, "#F43E01") },
+  { id: "gemma", name: "Gemma", categories: ["AI"], icon: manualIcon("/icons/gemma.svg", TbBrain, "#4285F4") },
   { id: "ollama", name: "Ollama", categories: ["AI", "MLOps"], icon: reactIcon(SiOllama, "#FFFFFF") },
   {
     id: "lmstudio",
@@ -258,6 +260,18 @@ export const skills: Skill[] = [
   { id: "tensorflow", name: "TensorFlow", categories: ["AI", "MLOps"], icon: skillicon("tensorflow") },
   { id: "numpy", name: "NumPy", categories: ["AI", "MLOps"], icon: reactIcon(SiNumpy, "#013243") },
   { id: "pandas", name: "Pandas", categories: ["AI", "MLOps"], icon: reactIcon(SiPandas, "#150458") },
+  {
+    id: "xgboost",
+    name: "XGBoost",
+    categories: ["AI", "MLOps"],
+    icon: manualIcon("/icons/xgboost.svg", TbBrain, "#189FDD"),
+  },
+  {
+    id: "matplotlib",
+    name: "Matplotlib",
+    categories: ["AI", "MLOps"],
+    icon: manualIcon("/icons/matplotlib.png", TbActivity, "#11557C"),
+  },
   {
     id: "unsloth",
     name: "Unsloth",
